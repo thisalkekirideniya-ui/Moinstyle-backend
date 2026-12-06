@@ -11,7 +11,7 @@ export const defaultContent = {
     tagline: 'Hair, beauty & bridal artistry',
     country: 'Sri Lanka',
     phone: '+94 779 567 068',
-    whatsapp: '',
+    whatsapp: '+94 77 956 7068',
     email: 'hello@yourdomain.lk',
     address: '#12A 1/1, Vajira Road, Colombo 04',
     hours: [{ days: 'Opening hours', time: 'To be confirmed' }],
