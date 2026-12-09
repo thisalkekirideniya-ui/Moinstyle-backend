@@ -25,3 +25,24 @@ Run `supabase.sql` once in the Supabase SQL Editor before the first start.
 | `npm run sync-images -- <website>/public/images` | Refresh the list of the website's built-in photos |
 
 See `.env.example` for every setting (`CORS_ORIGINS`, `SESSION_SECRET`, `COOKIE_SAMESITE`, `TRUST_PROXY`, ...).
+
+## Deploy to Vercel
+
+Set the Vercel project's **Root Directory** to `Moinstyle-backend`. The root `index.js`
+exports the Express app for Vercel; the API paths remain `/api/...` (for example,
+`/api/colour-records`).
+
+Vercel's filesystem is not persistent, so configure these project environment variables:
+
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for data and admin accounts. Run `supabase.sql`
+  in the Supabase SQL Editor first.
+- `SESSION_SECRET` to sign admin session cookies.
+- `ADMIN_PASSWORD` to create the first admin account when the database has no users.
+- `CLOUDINARY_URL` for persistent photo uploads.
+- `CORS_ORIGINS` with the exact deployed website and admin-panel origins. For cross-site
+  deployments, set `COOKIE_SAMESITE=None`; also set `TRUST_PROXY=1`.
+
+The backend fails at startup on Vercel if Supabase or `SESSION_SECRET` is missing, rather
+than silently falling back to temporary local files. Photo uploads return an explicit error
+if Cloudinary is not configured. After deployment, check `/` for the API health response
+and `/api/content` for the site content.

@@ -11,7 +11,10 @@ const COOKIE = 'mss_admin'
 const SESSION_DAYS = 7
 
 const secretFile = file('secret.key')
-if (!existsSync(secretFile)) writeFileSync(secretFile, crypto.randomBytes(48).toString('hex'))
+if (process.env.VERCEL && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET must be set in the Vercel project environment.')
+}
+if (!process.env.SESSION_SECRET && !existsSync(secretFile)) writeFileSync(secretFile, crypto.randomBytes(48).toString('hex'))
 const SECRET = process.env.SESSION_SECRET || readFileSync(secretFile, 'utf8').trim()
 
 const scrypt = (password, salt) =>
@@ -53,6 +56,7 @@ export async function ensureFirstUser() {
   const users = await listUsers()
   if (users.length) return
   const generated = !process.env.ADMIN_PASSWORD
+  if (generated && process.env.VERCEL) throw new Error('Set ADMIN_PASSWORD in Vercel before the first deployment.')
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url')
   const { salt, hash } = await hashPassword(password)
   await update(USERS, [], async () => ({

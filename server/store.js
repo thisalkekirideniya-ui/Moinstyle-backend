@@ -15,7 +15,9 @@ export const UPLOADS = path.join(STORAGE, 'uploads')
 const HISTORY = path.join(STORAGE, 'history')
 const HISTORY_LIMIT = 60
 
-for (const dir of [STORAGE, UPLOADS, HISTORY]) mkdirSync(dir, { recursive: true })
+if (!process.env.VERCEL) {
+  for (const dir of [STORAGE, UPLOADS, HISTORY]) mkdirSync(dir, { recursive: true })
+}
 
 export const file = (name) => path.join(STORAGE, name)
 
@@ -51,7 +53,27 @@ async function localJSONFiles(dir = STORAGE) {
 // in storage/ is copied across (documents Supabase already has are left alone).
 export async function initStorage() {
   const config = supabaseConfig()
-  if (!config) return 'files'
+  if (!config) {
+    if (process.env.VERCEL) throw new Error('Supabase is required on Vercel. Set SUPABASE_URL and SUPABASE_SECRET_KEY.')
+    return 'files'
+  }
+
+  if (process.env.VERCEL) {
+    try {
+      await listKeys(config)
+      db = config
+      return 'supabase'
+    } catch (error) {
+      const missingTable = error.code === 'PGRST205' || error.code === '42P01'
+      throw new Error(
+        missingTable
+          ? 'The Supabase admin_documents table is missing. Run supabase.sql in the Supabase SQL Editor.'
+          : `Could not connect to Supabase on Vercel: ${error.message}`,
+        { cause: error },
+      )
+    }
+  }
+
   try {
     const existing = await listKeys(config)
     let copied = 0

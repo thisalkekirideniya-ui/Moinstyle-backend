@@ -7,6 +7,7 @@
 import './env.js'
 import express from 'express'
 import multer from 'multer'
+import { pathToFileURL } from 'node:url'
 import {
   UPLOADS,
   defaults,
@@ -323,9 +324,14 @@ app.use((error, req, res, next) => {
 await initStorage()
 await ensureFirstUser()
 await getContent()
-app.listen(PORT, () => {
-  console.log(`  Backend ready on http://localhost:${PORT}`)
-  console.log(storageMode() === 'supabase' ? '  Admin data: Supabase' : '  Admin data: storage/ on this computer')
-  const cloud = cloudinaryConfig()
-  console.log(cloud ? `  Photo uploads: Cloudinary (${cloud.cloudName}, folder "${cloud.folder}")` : '  Photo uploads: stored on this computer (set CLOUDINARY_URL in .env to use Cloudinary)')
-})
+
+export default app
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  app.listen(PORT, () => {
+    console.log(`  Backend ready on http://localhost:${PORT}`)
+    console.log(storageMode() === 'supabase' ? '  Admin data: Supabase' : '  Admin data: storage/ on this computer')
+    const cloud = cloudinaryConfig()
+    console.log(cloud ? `  Photo uploads: Cloudinary (${cloud.cloudName}, folder "${cloud.folder}")` : '  Photo uploads: stored on this computer (set CLOUDINARY_URL in .env to use Cloudinary)')
+  })
+}

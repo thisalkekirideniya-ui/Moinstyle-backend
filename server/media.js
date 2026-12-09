@@ -52,6 +52,9 @@ export async function saveUpload(file, user) {
   if (!width || !height) throw Object.assign(new Error(`${file.originalname} is not an image we can read`), { status: 400 })
 
   const cloud = cloudinaryConfig()
+  if (!cloud && process.env.VERCEL) {
+    throw Object.assign(new Error('Photo uploads require CLOUDINARY_URL when running on Vercel.'), { status: 503 })
+  }
   if (cloud) {
     // Cloudinary makes every size the site asks for, so one good-quality copy is enough.
     const master = await image.clone().resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 90 }).toBuffer()
